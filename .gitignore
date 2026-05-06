@@ -42,6 +42,5 @@ build/
 # --- Docker volumes (mounted into ./.data) ---
 .data/
 
-# --- Reference data (license-restricted; user supplies) ---
-backend/icec_engine/data/v6.0/*.csv
-!backend/icec_engine/data/v6.0/README.md
+# --- Reference data (committed for non-commercial IGO use) ---
+# CSVs are checked in; replace with the licensed ICAO distribution as needed.
