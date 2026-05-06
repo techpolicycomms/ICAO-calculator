@@ -2,6 +2,8 @@
   "app.name": "icec-web",
   "nav.dashboard": "Tableau de bord",
   "nav.inventories": "Inventaires",
+  "nav.quickcalc": "Calcul rapide",
+  "nav.charter": "Affrètement",
   "nav.transition": "Transition",
   "nav.reference": "Référentiel",
   "nav.admin": "Administration",

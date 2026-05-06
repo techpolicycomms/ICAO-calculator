@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/dashboard", key: "nav.dashboard" },
   { href: "/inventories", key: "nav.inventories" },
+  { href: "/calc", key: "nav.quickcalc" },
+  { href: "/charter", key: "nav.charter" },
   { href: "/transition", key: "nav.transition" },
   { href: "/reference/airports", key: "nav.reference" },
   { href: "/admin/users", key: "nav.admin" },
