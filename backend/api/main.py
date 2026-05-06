@@ -15,6 +15,7 @@ from .config import get_settings
 from .errors import install_handlers
 from .routers import auth as auth_router
 from .routers import calc as calc_router
+from .routers import exports as exports_router
 from .routers import flights as flights_router
 from .routers import inventories as inv_router
 from .routers import reference as ref_router
@@ -75,6 +76,7 @@ install_handlers(app)
 app.include_router(auth_router.router)
 app.include_router(calc_router.router)
 app.include_router(inv_router.router)
+app.include_router(exports_router.router)
 app.include_router(flights_router.router)
 app.include_router(ref_router.router)
 app.include_router(templates_router.router)

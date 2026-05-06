@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icec.example/schemas/icec-inventory-v1.json",
+  "title": "ICEC Inventory v1",
+  "description": "Machine-readable representation of an icec-web inventory export.",
+  "type": "object",
+  "required": [
+    "@context",
+    "@type",
+    "icec:reporting_period",
+    "icec:icec_version",
+    "icec:methodology",
+    "icec:total_co2_kg",
+    "icec:flights"
+  ],
+  "properties": {
+    "@context": { "type": "array" },
+    "@type": { "const": "icec:Inventory" },
+    "icec:reporting_period": { "type": "string" },
+    "icec:icec_version": { "type": "string" },
+    "icec:methodology": { "type": "string", "enum": ["v6.0-four-cabin", "v5.x-two-cabin"] },
+    "icec:exported_at": { "type": "string", "format": "date-time" },
+    "icec:total_co2_kg": { "type": "number", "minimum": 0 },
+    "icec:flights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["icec:row", "icec:origin", "icec:destination", "icec:cabin", "icec:passengers"],
+        "properties": {
+          "icec:row": { "type": "integer" },
+          "icec:origin": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "icec:destination": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "icec:cabin": { "type": "string", "enum": ["Y", "W", "C", "F"] },
+          "icec:passengers": { "type": "integer", "minimum": 1 },
+          "icec:distance_km": { "type": "number", "minimum": 0 },
+          "icec:co2_kg": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
