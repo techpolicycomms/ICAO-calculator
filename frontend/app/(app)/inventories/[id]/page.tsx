@@ -20,15 +20,32 @@ type Inventory = {
   updated_at: string;
 };
 
+type FlightRow = {
+  row: number;
+  origin: string;
+  destination: string;
+  raw_cabin: string | null;
+  mapped_cabin: "Y" | "W" | "C" | "F" | null;
+  passengers: number;
+  distance_km: number | null;
+  co2_kg: number | null;
+  warnings: string[];
+  errors: string[];
+};
+
 export default function InventoryDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [inv, setInv] = useState<Inventory | null>(null);
+  const [flights, setFlights] = useState<FlightRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<Inventory>(`/v1/inventories/${id}`)
       .then(setInv)
       .catch((e) => setError(e.message));
+    apiFetch<{ items: FlightRow[] }>(`/v1/inventories/${id}/flights?limit=500`)
+      .then((r) => setFlights(r.items))
+      .catch(() => setFlights([]));
   }, [id]);
 
   if (error) return <div className="p-8 text-rose-600">{error}</div>;
@@ -39,8 +56,8 @@ export default function InventoryDetail({ params }: { params: Promise<{ id: stri
       <div className="mb-6 flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{inv.reporting_period}</h1>
-          <p className="text-sm text-slate-500">
-            <Badge variant="outline">ICEC v{inv.icec_version} (4-cabin methodology)</Badge>{" "}
+          <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+            <Badge variant="outline">ICEC v{inv.icec_version} (4-cabin)</Badge>
             <Badge variant={inv.status === "computed" ? "success" : "outline"}>{inv.status}</Badge>
           </p>
         </div>
@@ -62,11 +79,55 @@ export default function InventoryDetail({ params }: { params: Promise<{ id: stri
 
       <Card className="mt-8">
         <CardHeader>
-          <CardTitle>Notes</CardTitle>
-          <CardDescription>{inv.note ?? "—"}</CardDescription>
+          <CardTitle>Flights</CardTitle>
+          <CardDescription>
+            {flights.length === 0 ? "No flights yet — upload to get started." : `${flights.length} rows shown`}
+          </CardDescription>
         </CardHeader>
-        <CardContent />
+        <CardContent>
+          {flights.length === 0 ? null : (
+            <div className="max-h-[60vh] overflow-auto">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 bg-white text-left text-slate-500 dark:bg-slate-950">
+                  <tr>
+                    <th>Row</th><th>O</th><th>D</th><th>Raw</th><th>Mapped</th><th>Pax</th><th>Dist (km)</th><th>CO₂ (kg)</th><th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {flights.map((f) => (
+                    <tr key={f.row} className="border-t border-slate-200 dark:border-slate-800">
+                      <td className="py-1">{f.row}</td>
+                      <td className="font-mono">{f.origin}</td>
+                      <td className="font-mono">{f.destination}</td>
+                      <td>{f.raw_cabin}</td>
+                      <td>{f.mapped_cabin ?? "—"}</td>
+                      <td>{f.passengers}</td>
+                      <td>{formatNumber(f.distance_km, 0)}</td>
+                      <td>{formatNumber(f.co2_kg, 1)}</td>
+                      <td>
+                        {f.errors?.length ? (
+                          <Badge variant="danger">{f.errors[0]}</Badge>
+                        ) : f.warnings?.length ? (
+                          <Badge variant="warning">{f.warnings.length}</Badge>
+                        ) : (
+                          <Badge variant="success">ok</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
       </Card>
+
+      {inv.note && (
+        <Card className="mt-6">
+          <CardHeader><CardTitle>Notes</CardTitle></CardHeader>
+          <CardContent className="text-sm">{inv.note}</CardContent>
+        </Card>
+      )}
     </div>
   );
 }
