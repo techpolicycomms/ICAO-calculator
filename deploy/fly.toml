@@ -1,0 +1,39 @@
+# fly.io deployment for the FastAPI backend.
+#
+# Run:
+#   flyctl launch --copy-config --no-deploy --name icec-backend  --dockerfile backend/Dockerfile.prod
+#   flyctl postgres create --name icec-postgres
+#   flyctl postgres attach icec-postgres -a icec-backend
+#   flyctl secrets set ICEC_SECRET_KEY=$(openssl rand -base64 48) -a icec-backend
+#   flyctl deploy -c deploy/fly.toml
+#
+# The frontend is deployed to Vercel; see deploy/vercel.json.
+
+app = "icec-backend"
+primary_region = "fra"
+
+[build]
+  dockerfile = "../backend/Dockerfile.prod"
+
+[env]
+  ICEC_ENV = "production"
+  WEB_CONCURRENCY = "4"
+  ICEC_BOOTSTRAP_DEMO_AGENCY = "0"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "1gb"

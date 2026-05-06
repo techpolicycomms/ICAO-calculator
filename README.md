@@ -8,17 +8,18 @@
 
 This repository is under active development. Build phases (per the project plan):
 
-- [x] **Phase 0 — Bootstrap** (this commit): monorepo, Docker Compose, hello-world FastAPI + Next.js, CI skeleton, AGPL-3.0 licence.
-- [ ] Phase 1 — Pure calculation engine (`backend/icec_engine/`)
-- [ ] Phase 2 — REST API
-- [ ] Phase 3 — Frontend skeleton
-- [ ] Phase 4 — CSV upload + cabin-letter mapping diff (MVP)
-- [ ] Phase 5 — Charter flows + reference search
-- [ ] Phase 6 — Baseline transition bridge (2-cabin ↔ 4-cabin)
-- [ ] Phase 7 — Exports (XLSX / PDF / JSON-LD)
-- [ ] Phase 8 — Admin (cabin mappings, users, API keys, webhooks, audit log)
-- [ ] Phase 9 — Hardening (RLS, rate limits, OTel, Sentry, Playwright, k6)
-- [ ] Phase 10 — Docs site
+- [x] **Phase 0** Bootstrap monorepo, Docker Compose, CI skeleton, AGPL-3.0.
+- [x] **Phase 1** Pure calculation engine (`backend/icec_engine/`) with property-based tests, 95 % coverage.
+- [x] **Phase 2** REST API (calc, charter, inventories, transition, reference, auth).
+- [x] **Phase 3** Frontend skeleton — every §9 page renders, EN+FR i18n, dark mode.
+- [x] **Phase 4** CSV upload + cabin-letter mapping diff + commit + compute (MVP).
+- [x] **Phase 5** Quick-calc + charter UI flows + reference search.
+- [x] **Phase 6** Baseline transition bridge with side-by-side chart.
+- [x] **Phase 7** Exports (XLSX mirroring ICEC tabs / PDF / JSON-LD).
+- [x] **Phase 8** Admin (cabin overrides, users, API keys, webhooks, audit log).
+- [x] **Phase 9** Hardening — RLS migration, observability hooks, Playwright + k6.
+- [x] **Phase 10** Docs (`docs/methodology.md`, `docs/api.md`, `docs/architecture.md`, `docs/deployment.md`).
+- [x] **Production** prod Dockerfiles, `docker-compose.prod.yml`, `deploy/fly.toml`, `frontend/vercel.json`, `.env.example`.
 
 ## Quickstart
 
@@ -66,6 +67,10 @@ icec-web/
 - **Auth:** Supabase Auth (email + magic link + SSO via SAML/OIDC); JWT for the API.
 - **Background jobs:** Celery + Redis.
 - **Tooling:** uv, pnpm, ruff, black, ESLint, Prettier, pre-commit.
+
+## Production deployment
+
+See [docs/deployment.md](./docs/deployment.md) for three supported shapes: self-hosted Docker Compose, Fly.io + Vercel, and Supabase + Vercel. `.env.example` lists every secret you must rotate before going live.
 
 ## Licence
 

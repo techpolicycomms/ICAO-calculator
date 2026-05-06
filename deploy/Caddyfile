@@ -1,0 +1,20 @@
+# Replace example.org with your real hostname before bringing the
+# Caddy container up. Caddy will obtain a Let's Encrypt cert on first
+# boot.
+
+example.org {
+    encode gzip
+    @api {
+        path /v1/* /openapi.json /docs* /redoc* /health
+    }
+    reverse_proxy @api backend:8000
+    reverse_proxy frontend:3000
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(), camera=()"
+    }
+}
