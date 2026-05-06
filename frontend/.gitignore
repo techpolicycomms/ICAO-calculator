@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.turbo/
+.pnpm-store/
+*.log
+.env
+.env.*
+!.env.example
+next-env.d.ts

@@ -1,0 +1,19 @@
+name: deploy
+
+# Placeholder workflow. Real deployment targets (Vercel for the frontend,
+# Fly.io or Railway for the backend) are wired up in a later phase once
+# the API and engine are stable. For now this workflow only verifies that
+# the repository can be checked out cleanly on a release tag.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Deploy hooks land in Phase 9 hardening."

@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1.7
+FROM node:22-alpine AS deps
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
+
+COPY package.json pnpm-lock.yaml* ./
+RUN pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
+
+
+FROM node:22-alpine AS builder
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+RUN corepack enable && pnpm build
+
+
+FROM node:22-alpine AS runtime
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000
+
+WORKDIR /app
+
+RUN addgroup -S icec && adduser -S icec -G icec
+
+COPY --from=builder --chown=icec:icec /app/public ./public
+COPY --from=builder --chown=icec:icec /app/.next/standalone ./
+COPY --from=builder --chown=icec:icec /app/.next/static ./.next/static
+
+USER icec
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]
