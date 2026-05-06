@@ -13,6 +13,7 @@ from starlette.responses import JSONResponse
 
 from .config import get_settings
 from .errors import install_handlers
+from .observability import install as install_observability
 from .routers import admin as admin_router
 from .routers import auth as auth_router
 from .routers import cabin_overrides as cabin_router
@@ -73,6 +74,7 @@ async def rate_limit_handler(request, exc) -> JSONResponse:  # type: ignore[no-u
 
 
 install_handlers(app)
+install_observability(app)
 
 
 app.include_router(admin_router.router)
