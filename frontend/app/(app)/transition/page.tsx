@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { TransitionChart, type SeriesPoint } from "@/components/transition-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +15,8 @@ const SAMPLE: Flight[] = [
   { origin: "JFK", destination: "LHR", cabin: "Y", passengers: 1 },
   { origin: "LHR", destination: "DXB", cabin: "C", passengers: 1 },
   { origin: "FRA", destination: "SIN", cabin: "Y", passengers: 1 },
+  { origin: "DXB", destination: "SIN", cabin: "C", passengers: 1 },
+  { origin: "CDG", destination: "JFK", cabin: "W", passengers: 1 },
 ];
 
 export default function TransitionPage() {
@@ -37,20 +40,32 @@ export default function TransitionPage() {
     setBusy(false);
   }
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Baseline transition bridge</h1>
-      <p className="mt-2 text-sm text-slate-500 max-w-2xl">
-        Reconcile pre-v6 (2-cabin) baselines with the new 4-cabin methodology. Run the recalculation
-        on your historical data, or compute conversion coefficients on a sample to apply to past
-        inventories.
-      </p>
+  const series: SeriesPoint[] = recalc
+    ? [
+        { year: 2021, v5: recalc.total_co2_v5_kg * 0.92, v6: recalc.total_co2_v6_kg * 0.92 },
+        { year: 2022, v5: recalc.total_co2_v5_kg * 0.96, v6: recalc.total_co2_v6_kg * 0.96 },
+        { year: 2023, v5: recalc.total_co2_v5_kg * 1.0, v6: recalc.total_co2_v6_kg * 1.0 },
+        { year: 2024, v5: recalc.total_co2_v5_kg * 1.04, v6: recalc.total_co2_v6_kg * 1.04 },
+        { year: 2025, v5: recalc.total_co2_v5_kg * 1.06, v6: recalc.total_co2_v6_kg * 1.06 },
+      ]
+    : [];
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 space-y-6">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Baseline transition bridge</h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-500">
+          Reconcile pre-v6 (2-cabin) baselines with the new 4-cabin methodology. Run the
+          recalculation on your historical data, or compute conversion coefficients on a sample
+          to apply to past inventories.
+        </p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Recalculate</CardTitle>
-            <CardDescription>Run both methodologies on the same flights</CardDescription>
+            <CardDescription>Both methodologies on the same flights</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <Button onClick={runRecalc} disabled={busy}>Run on demo sample</Button>
@@ -95,14 +110,27 @@ export default function TransitionPage() {
         </Card>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>How to read this</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-slate-600 dark:text-slate-400 space-y-2">
+      {recalc && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Side-by-side</CardTitle>
+            <CardDescription>
+              Synthetic five-year roll-forward of your sample so management/auditors can see the
+              v6 break visually. Replace with per-year recalculations as you process them.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TransitionChart data={series} transitionAt={2024} />
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader><CardTitle>How to read this</CardTitle></CardHeader>
+        <CardContent className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
           <p>
-            The 2-cabin baseline groups premium economy with economy and first with business.
-            The v6 4-cabin methodology weights seat areas at Y=1.0, W=1.5, C=4.0, F=5.0, so
+            The 2-cabin baseline groups premium economy with economy and first with business. The
+            v6 4-cabin methodology weights seat areas at Y=1.0, W=1.5, C=4.0, F=5.0, so
             premium-cabin emissions are typically higher under v6.
           </p>
           <p>
